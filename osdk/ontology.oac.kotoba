@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4510
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.vehiclesaleisic4510.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4510")
+  (:iri-base "https://itonami.cloud/ns/vehicle-sale-isic-4510#")
+
+  (class :vehicle-sale-isic-4510/VehicleListing
+    (:extends [:kotoba/Resource])
+    (:implements [:vehicle-sale-isic-4510/DomainGovernedArtifact])
+    (:primary-key :vehicle-sale-isic-4510/listingId)
+    (:required [:vehicle-sale-isic-4510/listingId :vehicle-sale-isic-4510/vin :vehicle-sale-isic-4510/maker :vehicle-sale-isic-4510/bodyType :vehicle-sale-isic-4510/mileageKm :vehicle-sale-isic-4510/priceJpy :vehicle-sale-isic-4510/isUsed])
+    (:invariant "Every transaction must pass through HARD 27 policy checks and SOFT confidence thresholds before reaching COMMIT state; HOLD state requires e")
+    (:meaning "governance-enforcement"))
+
+  (class :vehicle-sale-isic-4510/ExportEligibility
+    (:extends [:kotoba/Resource])
+    (:implements [:vehicle-sale-isic-4510/DomainGovernedArtifact])
+    (:primary-key :vehicle-sale-isic-4510/eligibilityId)
+    (:required [:vehicle-sale-isic-4510/eligibilityId :vehicle-sale-isic-4510/destinationCountry :vehicle-sale-isic-4510/regimeCode :vehicle-sale-isic-4510/isEligible :vehicle-sale-isic-4510/assessedAt :vehicle-sale-isic-4510/listingId])
+    (:invariant "Listing data normalization must produce structured records conforming to the VehicleListing schema; raw unstructured input is never directly")
+    (:meaning "normalization-agent"))
+
+  (class :vehicle-sale-isic-4510/TransactionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:vehicle-sale-isic-4510/DomainGovernedArtifact])
+    (:primary-key :vehicle-sale-isic-4510/transactionId)
+    (:required [:vehicle-sale-isic-4510/transactionId :vehicle-sale-isic-4510/landedCostEstimateJpy :vehicle-sale-isic-4510/approvalStatus :vehicle-sale-isic-4510/committedAt :vehicle-sale-isic-4510/listingId])
+    (:invariant "Ledger entries are immutable and append-only (MemStore + DatomicStore parity); no entry may be modified or deleted after creation, ensuring")
+    (:meaning "append-only-record"))
+
+  (class :vehicle-sale-isic-4510/RegulatoryCredential
+    (:extends [:kotoba/Resource])
+    (:implements [:vehicle-sale-isic-4510/DomainGovernedArtifact])
+    (:primary-key :vehicle-sale-isic-4510/credentialId)
+    (:required [:vehicle-sale-isic-4510/credentialId :vehicle-sale-isic-4510/credentialType :vehicle-sale-isic-4510/issuingAuthority :vehicle-sale-isic-4510/expiresAt :vehicle-sale-isic-4510/isActive :vehicle-sale-isic-4510/transactionId])
+    (:invariant "Each destination country maps to exactly one active regime code; eligibility assessment must reference the current regime version and cannot")
+    (:meaning "regulatory-assessment"))
+
+  (class :vehicle-sale-isic-4510/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:vehicle-sale-isic-4510/DomainGovernedArtifact])
+    (:primary-key :vehicle-sale-isic-4510/ledgerEntryId)
+    (:required [:vehicle-sale-isic-4510/ledgerEntryId :vehicle-sale-isic-4510/eventType :vehicle-sale-isic-4510/actorId :vehicle-sale-isic-4510/occurredAt :vehicle-sale-isic-4510/payloadHash :vehicle-sale-isic-4510/transactionId])
+    (:invariant "A used vehicle listing cannot be published without a RepairHistoryDisclosure record; hasRepairHistory=true requires a non-empty repairDescri")
+    (:meaning "compliance-checkpoint"))
+
+  (class :vehicle-sale-isic-4510/RepairHistoryDisclosure
+    (:extends [:kotoba/Resource])
+    (:implements [:vehicle-sale-isic-4510/DomainGovernedArtifact])
+    (:primary-key :vehicle-sale-isic-4510/disclosureId)
+    (:required [:vehicle-sale-isic-4510/disclosureId :vehicle-sale-isic-4510/hasRepairHistory :vehicle-sale-isic-4510/repairDescription :vehicle-sale-isic-4510/disclosedAt :vehicle-sale-isic-4510/listingId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A disclosure record documenting 修復歴 (repair history) for used vehicles, required under Japanese 古物商許可 regulations."))
+
+  (relation :vehicle-sale-isic-4510/listingHasEligibility
+    (:from :vehicle-sale-isic-4510/VehicleListing)
+    (:to :vehicle-sale-isic-4510/ExportEligibility)
+    (:foreign-key :vehicle-sale-isic-4510/listingId))
+
+  (relation :vehicle-sale-isic-4510/listingHasTransaction
+    (:from :vehicle-sale-isic-4510/VehicleListing)
+    (:to :vehicle-sale-isic-4510/TransactionRecord)
+    (:foreign-key :vehicle-sale-isic-4510/listingId))
+
+  (relation :vehicle-sale-isic-4510/transactionHasLedgerEntry
+    (:from :vehicle-sale-isic-4510/TransactionRecord)
+    (:to :vehicle-sale-isic-4510/AuditLedgerEntry)
+    (:foreign-key :vehicle-sale-isic-4510/transactionId))
+
+  (relation :vehicle-sale-isic-4510/listingHasRepairDisclosure
+    (:from :vehicle-sale-isic-4510/VehicleListing)
+    (:to :vehicle-sale-isic-4510/RepairHistoryDisclosure)
+    (:foreign-key :vehicle-sale-isic-4510/listingId))
+
+  (relation :vehicle-sale-isic-4510/transactionRequiresCredential
+    (:from :vehicle-sale-isic-4510/TransactionRecord)
+    (:to :vehicle-sale-isic-4510/RegulatoryCredential)
+    (:foreign-key :vehicle-sale-isic-4510/transactionId))
+
+  (action :vehicle-sale-isic-4510/publish-vehicle-listing
+    (:target :vehicle-sale-isic-4510/VehicleListing)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a vehicle listing in the catalog with maker, body type, mileage, and JPY-equivalent price. Triggers eligibility assessment for configured export destinations."))
+
+  (action :vehicle-sale-isic-4510/assess-export-eligibility
+    (:target :vehicle-sale-isic-4510/ExportEligibility)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the regulatory eligibility check (KS 1515, SEVS, Ley 18.483, Mongolia, ITAC, Gazette 2421/04) for a vehicle listing against a destination country regime."))
+
+  (action :vehicle-sale-isic-4510/initiate-sale-transaction
+    (:target :vehicle-sale-isic-4510/TransactionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a new sale transaction for a vehicle listing, computing the landed-cost estimate and routing through the VehicleSaleGovernor pipeline (intake → advise → govern → decide)."))
+
+  (action :vehicle-sale-isic-4510/approve-transaction
+    (:target :vehicle-sale-isic-4510/TransactionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Human-in-the-loop approval by a title officer for a transaction held at the :request-approval interrupt point. Transitions approvalStatus to APPROVED and commits the transaction."))
+
+  (action :vehicle-sale-isic-4510/record-repair-disclosure
+    (:target :vehicle-sale-isic-4510/RepairHistoryDisclosure)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Documents 修復歴 (repair history) for a used vehicle listing, ensuring compliance with 古物商許可 disclosure requirements before listing publication."))
+
+  (action :vehicle-sale-isic-4510/append-audit-entry
+    (:target :vehicle-sale-isic-4510/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger (vehiclesale.store/ledger + append-ledger!) capturing a state transition, governance decision, or human intervention."))
+
+)
