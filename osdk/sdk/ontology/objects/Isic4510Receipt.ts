@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VehicleListing } from './VehicleListing.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
-import type { RegulatoryCredential } from './RegulatoryCredential.js';
+import type { Isic4510SchemeEntry } from './Isic4510SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,39 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TransactionRecord {
+export namespace Isic4510Receipt {
   export type PropertyKeys =
-    | 'approvalStatus'
-    | 'committedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'landedCostEstimateJpy'
-    | 'listingId'
-    | 'transactionId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly ledgerEntries: AuditLedgerEntry.ObjectSet;
-    readonly requiredCredentials: RegulatoryCredential.ObjectSet;
-    readonly sourceListing: $SingleLinkAccessor<VehicleListing>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic4510SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approvalStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CommittedAt'
-     */
-    readonly committedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +70,39 @@ export namespace TransactionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'LandedCostEstimateJpy'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly landedCostEstimateJpy: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ListingId'
+     *   display name: 'ReceiptId'
      */
-    readonly listingId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'TransactionId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly transactionId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,38 +115,44 @@ export namespace TransactionRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TransactionRecord, TransactionRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic4510Receipt, Isic4510Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TransactionRecord.Props = keyof TransactionRecord.Props,
-  > = $Osdk.Instance<TransactionRecord, OPTIONS, K>;
+    K extends keyof Isic4510Receipt.Props = keyof Isic4510Receipt.Props,
+  > = $Osdk.Instance<Isic4510Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TransactionRecord.Props = keyof TransactionRecord.Props,
+    K extends keyof Isic4510Receipt.Props = keyof Isic4510Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TransactionRecord extends $ObjectTypeDefinition {
+export interface Isic4510Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TransactionRecord';
-  primaryKeyApiName: 'transactionId';
+  apiName: 'Isic4510Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TransactionRecord.ObjectSet;
-    props: TransactionRecord.Props;
-    linksType: TransactionRecord.Links;
-    strictProps: TransactionRecord.StrictProps;
-    requiredProps: 'transactionId';
-    apiName: 'TransactionRecord';
-    description: 'A completed or in-progress sale transaction linking a vehicle listing to a buyer, with landed-cost estimate and governance approval status.';
-    displayName: 'Sale Transaction';
+    objectSet: Isic4510Receipt.ObjectSet;
+    props: Isic4510Receipt.Props;
+    linksType: Isic4510Receipt.Links;
+    strictProps: Isic4510Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic4510Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-4510.';
+    displayName: 'ISIC-4510 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -143,32 +160,24 @@ export interface TransactionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
-      requiredCredentials: $ObjectMetadata.Link<RegulatoryCredential, true>;
-      sourceListing: $ObjectMetadata.Link<VehicleListing, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic4510SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'transactionId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      approvalStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CommittedAt'
-       */
-      committedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,21 +205,39 @@ export interface TransactionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LandedCostEstimateJpy'
+       *   display name: 'OntologyVerificationState'
        */
-      landedCostEstimateJpy: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ListingId'
+       *   display name: 'ReceiptId'
        */
-      listingId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransactionId'
+       *   display name: 'RepositoryAnchorId'
        */
-      transactionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,22 +250,28 @@ export interface TransactionRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.TransactionRecord';
+    rid: 'ri.Isic4510Receipt';
     status: 'ACTIVE';
-    titleProperty: 'transactionId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TransactionRecord = {
+export const Isic4510Receipt = {
   type: 'object',
-  apiName: 'TransactionRecord',
+  apiName: 'Isic4510Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'transactionId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TransactionRecord',
+    rid: 'ri.Isic4510Receipt',
   },
-} satisfies TransactionRecord & { internalDoNotUseMetadata: { rid: string } } as TransactionRecord;
+} satisfies Isic4510Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic4510Receipt;
